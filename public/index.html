@@ -13,6 +13,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9bd7ff;font-family:sy
 #top{position:fixed;top:max(10px,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:space-between;padding:0 12px;pointer-events:none}
 .chip{pointer-events:auto;background:rgba(20,24,40,.82);padding:9px 16px;border-radius:20px;font-weight:700;font-size:17px}
 #gems{color:#7ee8ff}
+#online{font-size:13px;padding:9px 12px;color:#b6ffcf}
+#top{gap:6px}
 #bottom{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px;padding:0 12px}
 button{font:inherit;border:0;color:#fff;cursor:pointer}
 .big{flex:1;background:#2ecc71;font-size:18px;font-weight:800;padding:16px;border-radius:18px;box-shadow:0 4px 0 #1e9c54}
@@ -41,7 +43,7 @@ button:disabled{opacity:.45}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="top"><div class="chip" id="coins">₵ 0</div><div class="chip" id="gems">◆ 0</div></div>
+<div id="top"><div class="chip" id="coins">₵ 0</div><div class="chip" id="online">🟢 Онлайн: 0</div><div class="chip" id="gems">◆ 0</div></div>
 <div id="hint" class="hidden"></div>
 <div id="confirm" class="hidden"></div>
 <div id="bottom">
