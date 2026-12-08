@@ -71,7 +71,18 @@ function tick(u) {
   u.coins += (perDay * (now - u.last)) / DAY_MS;
   u.last = now;
 }
+// настоящий онлайн: игрок считается "в сети", если игра слала запрос за последние 30 секунд
+const seen = new Map();
+const ONLINE_MS = 30 * 1000;
+function online() {
+  const t = Date.now();
+  let n = 0;
+  for (const [id, ts] of seen) { if (t - ts > ONLINE_MS) seen.delete(id); else n++; }
+  return n;
+}
+
 const view = (u) => ({
+  online: online(),
   coins: Math.floor(u.coins), crystals: u.crystals, claimed: u.claimed,
   roads: u.roads, plots: u.plots, now: Date.now(),
   cfg: {
@@ -135,6 +146,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 const route = (fn) => async (req, res) => {
   const id = auth(req);
   if (!id) return res.status(401).json({ error: 'Ошибка авторизации' });
+  seen.set(id, Date.now());
   const u = getUser(id);
   tick(u);
   const r = await fn(u, req.body || {}, id);
