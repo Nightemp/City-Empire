@@ -141,6 +141,8 @@ app.post('/stripe/webhook', express.raw({ type: 'application/json' }), (req, res
 });
 
 app.use(express.json());
+// three.js отдаём со своего сервера, чтобы не зависеть от внешних CDN
+app.use('/vendor/three', express.static(path.join(__dirname, 'node_modules/three/build')));
 app.use(express.static(path.join(__dirname, 'public')));
 
 const route = (fn) => async (req, res) => {
