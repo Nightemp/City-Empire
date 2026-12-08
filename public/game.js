@@ -218,7 +218,11 @@ function loop(t) {
 requestAnimationFrame(loop);
 
 /* ================= ИНТЕРФЕЙС ================= */
-function updateTop() { $('coins').textContent = '₵ ' + fmt(S.coins); $('gems').textContent = '◆ ' + fmt(S.crystals); }
+function updateTop() {
+  $('coins').textContent = '₵ ' + fmt(S.coins);
+  $('gems').textContent = '◆ ' + fmt(S.crystals);
+  $('online').textContent = '🟢 Онлайн: ' + fmt(S.online || 1);
+}
 function openSheet(html) {
   const s = $('sheet'); s.innerHTML = `<button class="x" id="xBtn">✕</button>` + html;
   s.classList.remove('hidden'); $('xBtn').onclick = closeSheet;
