@@ -38,7 +38,43 @@ function apply(r) {
   if (sheetKind === 'menu') renderMenu();
   return true;
 }
-const refresh = async () => apply(await api('state'));
+// --- понятное сообщение на экране, если игра не загрузилась ---
+let loadMsg = '';
+function banner(msg) {
+  let b = $('banner');
+  if (!b) {
+    b = document.createElement('div'); b.id = 'banner';
+    b.style.cssText = 'position:fixed;left:12px;right:12px;top:90px;background:#c0392b;color:#fff;padding:14px;border-radius:14px;z-index:50;font-weight:700;line-height:1.35';
+    document.body.appendChild(b);
+  }
+  b.textContent = msg; b.style.display = 'block';
+}
+const hideBanner = () => { const b = $('banner'); if (b) b.style.display = 'none'; };
+const ready = () => {
+  if (S) return true;
+  banner(loadMsg || 'Игра ещё не загрузилась. Подождите пару секунд и нажмите снова.');
+  return false;
+};
+addEventListener('error', (e) => banner('Ошибка: ' + (e.message || 'неизвестная')));
+addEventListener('unhandledrejection', (e) => banner('Ошибка: ' + (e.reason?.message || e.reason)));
+
+async function refresh() {
+  const first = !S;
+  const r = await api('state');
+  if (r.error) {
+    if (first) {
+      loadMsg = r.error === 'Ошибка авторизации'
+        ? 'Откройте игру через бота в Telegram (кнопка «Играть» или меню бота). По обычной ссылке в браузере она не запустится.'
+        : r.error;
+      banner(loadMsg);
+    }
+    return false;
+  }
+  hideBanner();
+  const ok = apply(r);
+  if (first && ok && !S.claimed) openStarter();
+  return ok;
+}
 
 /* ================= ГЕОМЕТРИЯ КЛЕТОК ================= */
 const cellPos = (i) => new THREE.Vector3(((i % N) - (N - 1) / 2) * TILE, 0, (Math.floor(i / N) - (N - 1) / 2) * TILE);
@@ -221,7 +257,7 @@ requestAnimationFrame(loop);
 function updateTop() {
   $('coins').textContent = '₵ ' + fmt(S.coins);
   $('gems').textContent = '◆ ' + fmt(S.crystals);
-  $('online').textContent = '🟢 Онлайн: ' + fmt(S.online || 1);
+  if ($('online')) $('online').textContent = '🟢 Онлайн: ' + fmt(S.online || 1);
 }
 function openSheet(html) {
   const s = $('sheet'); s.innerHTML = `<button class="x" id="xBtn">✕</button>` + html;
@@ -241,6 +277,7 @@ function openStarter() {
 
 // --- строительство ---
 function openCats() {
+  if (!ready()) return;
   cancelMode(); closeSheet();
   if (!S.claimed) return openStarter();
   sheetKind = 'cats';
@@ -326,7 +363,7 @@ function renderInfo() {
 }
 
 // --- меню: кристаллы за Stars + обмен ---
-function openMenu() { cancelMode(); closeSheet(); if (!S.claimed) return openStarter(); sheetKind = 'menu'; renderMenu(); }
+function openMenu() { if (!ready()) return; cancelMode(); closeSheet(); if (!S.claimed) return openStarter(); sheetKind = 'menu'; renderMenu(); }
 function renderMenu() {
   openSheet(`<h3>Кристаллы ◆</h3>${cfg.packs.map((p) => `<div class="pack"><b>${p.crystals} ◆</b>
       <button data-s="${p.id}">${fmt(p.stars)} ⭐</button>
@@ -362,6 +399,5 @@ $('gems').onclick = openMenu;
 
 /* ================= СТАРТ ================= */
 await refresh();
-if (S && !S.claimed) openStarter();
 setInterval(refresh, 4000);
 setInterval(() => { if (sheetKind === 'info') renderInfo(); }, 1000);
