@@ -19,9 +19,9 @@ const income = (type, lvl) => Math.round((cfg.types[type].base * (1 + (lvl - 1) 
 async function api(path, body) {
   try {
     const r = await fetch('/api/' + path, {
-      method: body ? 'POST' : 'GET',
+      method: body !== undefined ? 'POST' : 'GET',
       headers: { 'Content-Type': 'application/json', 'X-Init-Data': tg?.initData || '' },
-      body: body ? JSON.stringify(body) : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
     });
     return await r.json();
   } catch { return { error: 'Нет связи с сервером' }; }
@@ -272,7 +272,7 @@ function openStarter() {
     <div class="row"><span>Стартовый капитал</span><b>₵ ${fmt(cfg.starterCoins)}</b></div>
     <p style="margin:12px 0 0;line-height:1.4">Сначала проложи дороги в посёлке, потом купи первый бизнес рядом с ними.</p>
     <button class="act" id="claimBtn">Забрать</button>`);
-  $('claimBtn').onclick = async () => { if (apply(await api('claim'))) { closeSheet(); toast('Набор получен!'); } };
+  $('claimBtn').onclick = async () => { if (apply(await api('claim', {}))) { closeSheet(); toast('Набор получен!'); } };
 }
 
 // --- строительство ---
